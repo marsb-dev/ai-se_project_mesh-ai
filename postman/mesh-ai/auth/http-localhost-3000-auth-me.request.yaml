@@ -1,0 +1,13 @@
+$kind: http-request
+name: http://localhost:3000/auth/me
+description: ""
+url: http://localhost:3000/auth/me
+method: GET
+body:
+  type: json
+  content: "{\r
+
+    \  \"content\": \"Hello from Postman\"\r
+
+    }"
+order: 1000
