@@ -1,0 +1,16 @@
+$kind: http-request
+description: Create a new chat session
+url: "{{base_url}}/chats"
+method: POST
+body:
+  type: json
+  content: ""
+scripts:
+  - type: afterResponse
+    code: |-
+      pm.test("Status code is 201", function () {
+        pm.response.to.have.status(201);
+      });
+    language: text/javascript
+settings: {}
+order: 1000

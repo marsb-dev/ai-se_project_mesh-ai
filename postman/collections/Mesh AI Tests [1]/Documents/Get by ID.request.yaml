@@ -1,0 +1,21 @@
+$kind: http-request
+description: Fetch a single document
+url: "{{base_url}}/documents/:id"
+method: GET
+pathVariables:
+  id: "{{document_id}}"
+body:
+  type: json
+  content: ""
+scripts:
+  - type: afterResponse
+    code: |-
+      pm.test("Status code is 200", function () {
+        pm.response.to.have.status(200);
+      });
+    language: text/javascript
+  - type: beforeRequest
+    code: pm.collectionVariables.set("document_id", "12345");
+    language: text/javascript
+settings: {}
+order: 3000

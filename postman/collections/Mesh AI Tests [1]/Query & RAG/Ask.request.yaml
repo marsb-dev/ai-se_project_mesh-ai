@@ -1,0 +1,16 @@
+$kind: http-request
+description: Ask a question and get answer
+url: "{{base_url}}/query"
+method: POST
+body:
+  type: json
+  content: ""
+scripts:
+  - type: afterResponse
+    code: |-
+      pm.test("Status code is 200", function () {
+        pm.response.to.have.status(200);
+      });
+    language: text/javascript
+settings: {}
+order: 1000

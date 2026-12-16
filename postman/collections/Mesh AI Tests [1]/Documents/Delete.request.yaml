@@ -1,0 +1,21 @@
+$kind: http-request
+description: Delete a document
+url: "{{base_url}}/documents/:id"
+method: DELETE
+pathVariables:
+  id: "{{document_id}}"
+body:
+  type: json
+  content: ""
+scripts:
+  - type: afterResponse
+    code: |-
+      pm.test("Status code is 204", function () {
+        pm.response.to.have.status(204);
+      });
+    language: text/javascript
+  - type: beforeRequest
+    code: pm.collectionVariables.set("document_id", "12345");
+    language: text/javascript
+settings: {}
+order: 4000

@@ -2,6 +2,11 @@
 workspace:
   id: b1ae0a92-5a09-456c-8d3a-70dc3737f0c1
 
+# Each entry here maps a local resource to one or more corresponding objects in Postman Cloud
+cloudResources:
+  collections:
+    ../postman/collections/Mesh AI Tests [1]: 60874227-2f72b61a-e6f7-4110-baef-0cdf34b64e53
+
 # All resources in the `postman/` folder are automatically registered in Local View.
 # Point to additional files outside the `postman/` folder to register them individually. Example:
 #localResources:

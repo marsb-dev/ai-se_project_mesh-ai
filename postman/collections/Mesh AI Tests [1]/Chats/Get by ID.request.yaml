@@ -1,0 +1,39 @@
+$kind: http-request
+description: Fetch one chat by ID
+url: "{{base_url}}/chats/:id"
+method: GET
+pathVariables:
+  - key: id
+    value: "{{chat_id}}"
+    $type: |-
+      {
+        "type": "",
+        "format": "",
+        "required": false,
+        "deprecated": false,
+        "default": "",
+        "enum": [],
+        "pattern": "",
+        "minLength": "",
+        "maxLength": "",
+        "minItems": "",
+        "maxItems": "",
+        "minimum": "",
+        "maximum": "",
+        "uniqueItems": false
+      }
+body:
+  type: json
+  content: ""
+scripts:
+  - type: afterResponse
+    code: |-
+      pm.test("Status code is 200", function () {
+        pm.response.to.have.status(200);
+      });
+    language: text/javascript
+  - type: beforeRequest
+    code: pm.collectionVariables.set("chat_id", "12345");
+    language: text/javascript
+settings: {}
+order: 3000
