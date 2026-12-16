@@ -28,7 +28,7 @@ export const getChatById = (req: Request, res: Response): void => {
 };
 
 export const deleteChat = (_req: Request, res: Response): void => {
-  res.status(200).json({
+  res.status(204).json({
     success: true,
     data: { message: 'Chat deletion endpoint placeholder' },
     error: null,
