@@ -1,0 +1,21 @@
+$kind: http-request
+description: List documents for current user
+url: "{{base_url}}/documents"
+method: GET
+body:
+  type: json
+  content: ""
+scripts:
+  - type: afterResponse
+    code: |-
+      pm.test("Status code is 200", function () {
+        pm.response.to.have.status(200);
+      });
+
+      pm.test("Response body contains the correct data structure", function () {
+          const jsonData = pm.response.json().data;
+          pm.expect(Array.isArray(jsonData)).to.be.true;
+      });
+    language: text/javascript
+settings: {}
+order: 6000

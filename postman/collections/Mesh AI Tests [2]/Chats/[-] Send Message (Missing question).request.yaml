@@ -1,0 +1,23 @@
+$kind: http-request
+description: Send a message and get reply
+url: "{{base_url}}/chats/:id/messages"
+method: POST
+pathVariables:
+  id: "{{chat_id}}"
+body:
+  type: json
+  content: "{}"
+scripts:
+  - type: afterResponse
+    code: |-
+      pm.test("Status code is 400", function () {
+        pm.response.to.have.status(400);
+      });
+
+      pm.test("Fails when question is missing", function () {
+          pm.expect(pm.response.json().success).to.be.false;
+          pm.expect(pm.response.json().error.message).to.include('question');
+      });
+    language: text/javascript
+settings: {}
+order: 14000

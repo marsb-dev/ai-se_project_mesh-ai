@@ -1,0 +1,30 @@
+$kind: http-request
+description: Create a new user account
+url: "{{base_url}}/auth/register"
+method: POST
+body:
+  type: json
+  content: |-
+    {
+        "name": "{{$randomFullName}}",
+        "email": "{{$randomEmail}}",
+        "password": "{{$randomPassword}}"
+    }
+auth:
+  type: noauth
+scripts:
+  - type: afterResponse
+    code: |-
+      pm.test("Status code is 201", function () {
+        pm.response.to.have.status(201);
+      });
+
+
+      pm.test("Response body contains expected fields", function () {
+          pm.response.to.have.jsonBody("data.userId");
+          pm.response.to.have.jsonBody("data.email");
+          pm.response.to.have.jsonBody("data.name");
+      });
+    language: text/javascript
+settings: {}
+order: 3000

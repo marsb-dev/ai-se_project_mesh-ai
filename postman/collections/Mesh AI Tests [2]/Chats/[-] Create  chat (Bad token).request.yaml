@@ -1,0 +1,28 @@
+$kind: http-request
+description: Create a new chat session
+url: "{{base_url}}/chats"
+method: POST
+body:
+  type: json
+  content: |-
+    {
+        "title": ""
+    }
+auth:
+  type: bearer
+  credentials:
+    token: "{{bad_auth_token}}"
+scripts:
+  - type: afterResponse
+    code: |-
+      pm.test("Status code is 401", function () {
+        pm.response.to.have.status(401);
+      });
+
+      pm.test("Fails when the auth token is invalid or expired", function () {
+          pm.expect(pm.response.json().success).to.be.false;
+          pm.expect(pm.response.json().error.message).to.include('token');
+      });
+    language: text/javascript
+settings: {}
+order: 2000

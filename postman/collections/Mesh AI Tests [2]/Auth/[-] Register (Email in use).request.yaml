@@ -1,0 +1,45 @@
+$kind: http-request
+description: Create a new user account
+url: "{{base_url}}/auth/register"
+method: POST
+body:
+  type: json
+  content: |-
+    {
+        "name": "{{$randomFullName}}",
+        "email": "{{test_user_email_2}}",
+        "password": "{{test_user_pwd_2}}"
+    }
+auth:
+  type: noauth
+scripts:
+  - type: afterResponse
+    code: |-
+      pm.test("Status code is 409", function () {
+        pm.response.to.have.status(409);
+      });
+
+      pm.test("Throws when email is already in use", function () {
+          pm.expect(pm.response.json().error.message).to.contain("Email");
+      });
+    language: text/javascript
+  - type: beforeRequest
+    code: |
+      const email = pm.collectionVariables.get("test_user_email_2");
+      const password = pm.collectionVariables.get("test_user_pwd_2");
+      const name = "Test User";
+
+      const reqOptions = {
+          url: pm.collectionVariables.get("base_url") + "/auth/register",
+          method: "POST",
+          header: { "Content-Type": "application/json" },
+          body: JSON.stringify({ name, email, password })
+      };
+
+      pm.sendRequest(reqOptions, function(err, response) {
+          // todo: handle case
+          if (![200, 409].includes(response?.code)) {}
+      });
+    language: text/javascript
+settings: {}
+order: 2000

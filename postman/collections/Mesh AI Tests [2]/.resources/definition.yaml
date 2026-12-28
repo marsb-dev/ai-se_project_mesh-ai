@@ -1,0 +1,75 @@
+$kind: collection
+variables:
+  base_url: http://localhost:3000
+  chat_id: 6a2999907820cf26170c8249
+  document_id: ""
+  auth_token: ""
+  test_user_email: elisebouer@gmail.com
+  test_user_pwd: 1234Abc@
+  test_user_name: Elise Bouer
+  test_user_email_2: user2@example.com
+  test_user_pwd_2: fdsaG_234
+  bad_auth_token: invalid-auth-token
+  invalid_id: 27eab8326e50a5b30520f1a6
+scripts:
+  - type: http:beforeRequest
+    code: |+
+      // check if auth is enabled
+      const isAuthDesabled = pm.request.auth?.type === 'noauth';
+      if (isAuthDesabled) return;
+
+      try {
+          const jwtToken = pm.collectionVariables.get('auth_token');
+          if (jwtToken) {
+              let base64Url = jwtToken.split('.')[1];
+              let base64 = base64Url.replace(/-/g, '+').replace(/_/g, '/');
+              let decodedString = Buffer.from(base64, 'base64').toString('utf-8');
+              let decoded = JSON.parse(decodedString);
+              
+              if (decoded?.exp && decoded.userId) {
+                  if (decoded.exp * 1000 > Date.now()) return;
+              }
+          }
+      } catch (e) {
+          console.log("token error: ", e);
+      }
+
+
+      const email = pm.collectionVariables.get("test_user_email");
+      const password = pm.collectionVariables.get("test_user_pwd");
+      const name = pm.collectionVariables.get("test_user_name");
+
+      const reqOptions = {
+          url: pm.collectionVariables.get("base_url") + "/auth/register",
+          method: "POST",
+          header: { "Content-Type": "application/json" },
+          body: JSON.stringify({ name, email, password }),
+      };
+      const req2Options = {
+          method: 'POST',
+          url: pm.collectionVariables.get('base_url') + "/auth/login",
+          header: { "Content-Type": "application/json" },
+          body: JSON.stringify({ email, password }),
+      };
+
+      pm.sendRequest(reqOptions, function (err, response) {
+          pm.sendRequest(req2Options, function(err2, response2) {
+              if (response2) {
+                  const result = response2.json();
+                  if (result?.data?.token) {
+                      console.log("token: ", result.data.token);
+                      pm.collectionVariables.set('auth_token', result.data.token);
+                  }
+              }
+          });
+      });
+
+
+
+    language: text/javascript
+auth:
+  - id: 632934a0-3417-4efa-8af0-1376cac37da2
+    type: bearer
+    name: bearer auth
+    credentials:
+      token: "{{auth_token}}"

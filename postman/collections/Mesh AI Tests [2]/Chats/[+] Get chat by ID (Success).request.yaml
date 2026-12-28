@@ -1,0 +1,57 @@
+$kind: http-request
+description: Fetch one chat by ID
+url: "{{base_url}}/chats/:id"
+method: GET
+pathVariables:
+  id: "{{chat_id}}"
+body:
+  type: json
+  content: ""
+scripts:
+  - type: afterResponse
+    code: |-
+      pm.test("Status code is 200", function () {
+        pm.response.to.have.status(200);
+      });
+
+      pm.test("Response body contains success and data", function () {
+          pm.expect(pm.response.json().success).to.be.true;
+      });
+
+      pm.test("Response body contains chat and messages", function () {
+          pm.response.to.have.jsonBody("data.chat");
+          pm.response.to.have.jsonBody("data.messages");
+          pm.expect(pm.response.json().data.messages).to.be.an("array");
+      });
+
+      pm.test("Chat has expected properties", function () {
+          const chat = pm.response.json().data.chat;
+          pm.expect(chat._id).to.be.a("string");
+          pm.expect(chat.title).to.be.a("string");
+          pm.expect(chat.userId).to.be.a("string");
+          pm.expect(chat).to.have.property("createdAt");
+      });
+    language: text/javascript
+  - type: beforeRequest
+    code: |
+      const title = pm.variables.replaceIn("{{$randomWords}}");
+      const reqOptions = {
+          url: pm.collectionVariables.get("base_url") + "/chats",
+          method: "POST",
+          header: {
+              "Content-Type": "application/json",
+              "Authorization": "Bearer " + pm.collectionVariables.get("auth_token"),
+          },
+          body: JSON.stringify({ title })
+      };
+      pm.sendRequest(reqOptions, function(err, response) {
+          if (response){
+          const result = response.json();
+              if (result?.data?._id) {
+                  pm.collectionVariables.set("chat_id", result.data._id);
+              }
+          }
+      });
+    language: text/javascript
+settings: {}
+order: 11000

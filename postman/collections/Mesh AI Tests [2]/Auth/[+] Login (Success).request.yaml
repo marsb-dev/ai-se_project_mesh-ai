@@ -1,0 +1,57 @@
+$kind: http-request
+description: Authenticate user
+url: "{{base_url}}/auth/login"
+method: POST
+body:
+  type: json
+  content: |-
+    {
+        "email": "{{test_user_email}}",
+        "password": "{{test_user_pwd}}"
+    }
+auth:
+  type: noauth
+scripts:
+  - type: afterResponse
+    code: |+
+      const email = pm.collectionVariables.get("test_user_email");
+      const name = pm.collectionVariables.get("test_user_name");
+
+      pm.test("Status code is 200", function () {
+        pm.response.to.have.status(200);
+      });
+
+      pm.test("Response data has user information", function () {
+          const data = pm.response.json()?.data;
+          const token = data?.token;
+          
+          pm.expect(token).to.be.a("string");
+          pm.collectionVariables.set("auth_token", token);
+
+
+          const userData = data?.user;
+          pm.expect(userData).to.have.property("userId");
+          pm.expect(userData).to.have.property("email");
+          pm.expect(userData).to.have.property("name");
+          pm.expect(userData.email).to.equal(email);
+          pm.expect(userData.name).to.equal(name);
+      });
+
+    language: text/javascript
+  - type: beforeRequest
+    code: |
+      const email = pm.collectionVariables.get("test_user_email");
+      const password = pm.collectionVariables.get("test_user_pwd");
+      const name = pm.collectionVariables.get("test_user_name");
+
+      pm.sendRequest({
+          url: pm.collectionVariables.get("base_url") + "/auth/register",
+          method: "POST",
+          header: {
+              "Content-Type": "application/json"
+          },
+          body: JSON.stringify({ name, email, password }),
+      });
+    language: text/javascript
+settings: {}
+order: 6000

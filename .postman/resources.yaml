@@ -6,6 +6,7 @@ workspace:
 cloudResources:
   collections:
     ../postman/collections/Mesh AI Tests [1]: 60874227-2f72b61a-e6f7-4110-baef-0cdf34b64e53
+    ../postman/collections/Mesh AI Tests [2]: 60874227-45e3a737-635d-4ecf-a600-918ee25309fc
 
 # All resources in the `postman/` folder are automatically registered in Local View.
 # Point to additional files outside the `postman/` folder to register them individually. Example:

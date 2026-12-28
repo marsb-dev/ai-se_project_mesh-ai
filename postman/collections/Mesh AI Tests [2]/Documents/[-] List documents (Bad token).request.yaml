@@ -1,0 +1,30 @@
+$kind: http-request
+description: List documents for current user
+url: "{{base_url}}/documents"
+method: GET
+body:
+  type: json
+  content: ""
+auth:
+  type: noauth
+scripts:
+  - type: afterResponse
+    code: |-
+      pm.test("Status code is 401", function () {
+        pm.response.to.have.status(401);
+      });
+
+      pm.test("Fails when the auth token is invalid or expired", function () {
+          pm.expect(pm.response.json().success).to.be.false;
+          pm.expect(pm.response.json().error.message).to.include('token');
+      });
+    language: text/javascript
+  - type: beforeRequest
+    code: |-
+      pm.request.headers.add({
+          key: 'Authorization',
+          value: `{{vault:bearer-token}}`
+      });
+    language: text/javascript
+settings: {}
+order: 5000

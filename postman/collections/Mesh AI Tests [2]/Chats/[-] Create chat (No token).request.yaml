@@ -1,0 +1,32 @@
+$kind: http-request
+description: Create a new chat session
+url: "{{base_url}}/chats"
+method: POST
+body:
+  type: json
+  content: |-
+    {
+        "title": "{{$randomLoremWords}}"
+    }
+auth:
+  type: noauth
+scripts:
+  - type: afterResponse
+    code: |-
+      pm.test("Status code is 401", function () {
+        pm.response.to.have.status(401);
+      });
+
+      pm.test("Fails if no valid token is sent", function () {   
+          pm.expect(pm.response.json().success).to.be.false;
+      });
+    language: text/javascript
+  - type: beforeRequest
+    code: |-
+      pm.request.headers.add({
+          key: 'Authorization',
+          value: ""
+      });
+    language: text/javascript
+settings: {}
+order: 1000

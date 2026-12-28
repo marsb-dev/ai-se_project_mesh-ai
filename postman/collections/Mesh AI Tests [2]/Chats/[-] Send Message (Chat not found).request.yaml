@@ -1,0 +1,25 @@
+$kind: http-request
+description: Send a message and get reply
+url: "{{base_url}}/chats/:id/messages"
+method: POST
+pathVariables:
+  id: "{{invalid_id}}"
+body:
+  type: json
+  content: |-
+    {
+        "question": "{{$randomWords}}"
+    }
+scripts:
+  - type: afterResponse
+    code: |-
+      pm.test("Status code is 404", function () {
+        pm.response.to.have.status(404);
+      });
+
+      pm.test("Fails if a chat is not found", function () {   
+          pm.expect(pm.response.json().success).to.be.false;
+      });
+    language: text/javascript
+settings: {}
+order: 15000
