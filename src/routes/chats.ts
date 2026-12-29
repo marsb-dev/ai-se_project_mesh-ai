@@ -4,8 +4,8 @@ import {
   deleteChat,
   getChat,
   getChats,
-  sendMessage,
 } from '../controllers/chats.js';
+import { createMessage } from '../controllers/messages.js';
 
 const chatsRouter = Router();
 
@@ -13,6 +13,6 @@ chatsRouter.get('/', getChats);
 chatsRouter.post('/', createChat);
 chatsRouter.get('/:id', getChat);
 chatsRouter.delete('/:id', deleteChat);
-chatsRouter.post('/:id/messages', sendMessage);
+chatsRouter.post('/:id/messages', createMessage);
 
 export { chatsRouter };
