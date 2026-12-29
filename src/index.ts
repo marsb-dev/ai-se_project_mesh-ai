@@ -33,7 +33,3 @@ app.get('/health', (req, res): void => {
 
 app.use(notFoundHandler);
 app.use(errorHandler);
-
-app.listen(port, () => {
-  console.log(`Server running on port ${port}`);
-});
