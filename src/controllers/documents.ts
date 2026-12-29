@@ -1,5 +1,10 @@
 import type { Request, Response } from 'express';
+import { readFileSync } from 'fs';
+import { PDFParse } from 'pdf-parse';
 import { Document } from '../models/document.js';
+import { Chunk } from '../models/chunk.js';
+import { chunkText } from '../utils/chunk.js';
+import { createEmbedding } from '../utils/embeddings.js';
 
 export const uploadDocument = async (req: Request, res: Response) => {
   if (!req.file) {
@@ -11,6 +16,14 @@ export const uploadDocument = async (req: Request, res: Response) => {
     return;
   }
 
+  // Obtain a buffer with the file, and pass it to the parser
+  const buffer = readFileSync(req.file.path);
+  const parser = new PDFParse({ data: buffer });
+  const { text } = await parser.getText();
+
+  // Chunk the text
+  const chunks = chunkText(text);
+
   // Extract the title from the body, or req.file.originalname
   const title = req.body.title || req.file.originalname;
 
@@ -20,6 +33,13 @@ export const uploadDocument = async (req: Request, res: Response) => {
     fileName: req.file.originalname,
     userId: req.user!.userId,
   });
+
+  await Promise.all(
+    chunks.map(async (text) => {
+      const embedding = await createEmbedding(text);
+      return Chunk.create({ documentId: document._id, text, embedding });
+    }),
+  );
 
   res.status(201).send({
     success: true,
