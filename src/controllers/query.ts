@@ -12,7 +12,7 @@ export const askQuestion = async (req: Request, res: Response) => {
     res.status(400).json({
       success: false,
       data: null,
-      error: { message: 'Question is required' },
+      error: { message: 'question is required' },
     });
     return;
   }
